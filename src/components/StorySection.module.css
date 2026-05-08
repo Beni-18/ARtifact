@@ -1,0 +1,276 @@
+/* ── Root ─────────────────────────────────────────────── */
+.root {
+  position: relative;
+}
+
+/* ── Slide ────────────────────────────────────────────── */
+.slide {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+/* ── Background ───────────────────────────────────────── */
+.slideBg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.slideBgImg {
+  position: absolute;
+  inset: -8%;
+  background-size: cover;
+  background-position: center;
+  transform: scale(1.08);
+  transition: transform 12s ease-out;
+  will-change: transform;
+}
+
+/* Zoom in when slide is visible */
+.slide.visible .slideBgImg {
+  transform: scale(1);
+}
+
+.slideBgTint {
+  position: absolute;
+  inset: 0;
+}
+
+/* ── Cultural illustration ────────────────────────────── */
+.illustrationWrap {
+  width: clamp(300px, 42vw, 560px);
+  height: clamp(280px, 42vw, 540px);
+  position: relative;
+  filter: drop-shadow(0 0 40px rgba(196, 98, 45, 0.12));
+}
+
+/* ── Model slide dark background ──────────────────────── */
+.slideModel {
+  background: #06060A;
+}
+
+.modelBg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 65% 50%, rgba(196,98,45,0.08) 0%, transparent 60%),
+    radial-gradient(ellipse at 35% 50%, rgba(50,60,120,0.06) 0%, transparent 55%),
+    #06060A;
+}
+
+/* ── Inner layout ─────────────────────────────────────── */
+.slideInner {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6vw;
+  align-items: center;
+  padding-top: 8rem;
+  padding-bottom: 8rem;
+}
+
+/* ── Text column ──────────────────────────────────────── */
+.textCol {
+  /* Animate in when visible */
+  opacity: 0;
+  transform: translateX(-48px);
+  transition:
+    opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.slide.visible .textCol {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.slideNum {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 0 0 1rem;
+}
+
+.slideRule {
+  width: 36px;
+  height: 2px;
+  background: var(--accent);
+  margin-bottom: 1.5rem;
+  transform-origin: left;
+  transform: scaleX(0);
+  transition: transform 0.5s 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.slide.visible .slideRule {
+  transform: scaleX(1);
+}
+
+.slideHead {
+  font-size: clamp(2.2rem, 4.5vw, 4rem);
+  font-weight: 300;
+  letter-spacing: -0.03em;
+  color: #fff;
+  line-height: 1.08;
+  margin: 0 0 1.5rem;
+}
+
+.slideBody {
+  font-size: clamp(0.95rem, 1.4vw, 1.1rem);
+  font-weight: 300;
+  color: rgba(255,255,255,0.6);
+  line-height: 1.85;
+  margin: 0 0 2.5rem;
+  max-width: 480px;
+}
+
+.slideStat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.6s 0.55s ease, transform 0.6s 0.55s ease;
+}
+
+.slide.visible .slideStat {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.slideStatNum {
+  font-size: clamp(3.5rem, 7vw, 6rem);
+  font-weight: 200;
+  letter-spacing: -0.04em;
+  color: #fff;
+  line-height: 1;
+}
+
+.slideStatUnit {
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.35);
+}
+
+.slideCta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: var(--accent);
+  color: #fff;
+  padding: 1rem 2rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  transition: background 0.2s ease, transform 0.25s var(--ease-out);
+  box-shadow: 0 6px 28px rgba(196,98,45,0.4);
+}
+
+.slideCta:hover {
+  background: #d4682a;
+  transform: translateY(-3px);
+}
+
+/* ── Visual column ────────────────────────────────────── */
+.visualCol {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transform: translateX(48px);
+  transition:
+    opacity 0.9s 0.15s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.9s 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.slide.visible .visualCol {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* 3D model wrapper */
+.modelWrap {
+  position: relative;
+  width: clamp(280px, 40vw, 500px);
+  height: clamp(360px, 52vw, 640px);
+}
+
+.modelRing {
+  position: absolute;
+  inset: -12%;
+  border-radius: 50%;
+  border: 1px solid rgba(196,98,45,0.15);
+  animation: ringPulse 4s ease-in-out infinite;
+}
+
+.modelRing::after {
+  content: '';
+  position: absolute;
+  inset: 10%;
+  border-radius: 50%;
+  border: 1px solid rgba(196,98,45,0.08);
+}
+
+@keyframes ringPulse {
+  0%, 100% { transform: scale(1);    opacity: 1; }
+  50%       { transform: scale(1.04); opacity: 0.6; }
+}
+
+/* Accent number for non-model slides */
+.accentQuote {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.accentNum {
+  font-size: clamp(8rem, 20vw, 18rem);
+  font-weight: 100;
+  letter-spacing: -0.06em;
+  color: rgba(255,255,255,0.04);
+  line-height: 1;
+  user-select: none;
+}
+
+/* ── Responsive ───────────────────────────────────────── */
+@media (max-width: 768px) {
+  .slideInner {
+    grid-template-columns: 1fr;
+    padding-top: 6rem;
+    padding-bottom: 6rem;
+    gap: 3rem;
+  }
+
+  .visualCol {
+    order: -1;    /* visual above text on mobile */
+    transform: translateY(-24px);
+  }
+
+  .slide.visible .visualCol {
+    transform: translateY(0);
+  }
+
+  .textCol {
+    transform: translateY(24px);
+  }
+
+  .slide.visible .textCol {
+    transform: translateY(0);
+  }
+
+  .modelWrap {
+    width: 85vw;
+    height: 60vw;
+  }
+
+  .accentNum {
+    display: none;
+  }
+}

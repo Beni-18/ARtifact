@@ -1,0 +1,303 @@
+/* ── Section ──────────────────────────────────────────── */
+.section {
+  position: relative;
+  padding: 6rem 0 5rem;
+  background: #0D0905;
+  overflow: hidden;
+}
+
+/* Warm amber radial glow from center-top */
+.section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 900px;
+  height: 500px;
+  background: radial-gradient(ellipse at 50% 0%, rgba(196, 98, 45, 0.14) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+/* Dot grid texture */
+.section::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 28px 28px;
+  pointer-events: none;
+}
+
+/* ── Header ───────────────────────────────────────────── */
+.header {
+  margin-bottom: 3.5rem;
+  position: relative;
+  z-index: 1;
+}
+
+.eyebrow {
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 0 0 1rem;
+}
+
+.heading {
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  font-weight: 200;
+  letter-spacing: -0.03em;
+  color: #fff;
+  line-height: 1.1;
+  margin: 0 0 0.75rem;
+}
+
+.headingAccent {
+  color: var(--accent);
+}
+
+.sub {
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.3);
+  letter-spacing: 0.04em;
+  margin: 0;
+}
+
+/* ── Horizontal scroll track ─────────────────────────── */
+.track {
+  overflow-x: auto;
+  overflow-y: visible;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  cursor: grab;
+  position: relative;
+  z-index: 1;
+}
+.track::-webkit-scrollbar { display: none; }
+.track:active { cursor: grabbing; }
+
+.row {
+  display: flex;
+  gap: 1.25rem;
+  width: max-content;
+  padding: 2rem 0 3.5rem;
+  padding-left: max(var(--space-md), calc((100vw - 1280px) / 2 + var(--space-md)));
+  padding-right: var(--space-xl);
+  align-items: flex-end;
+}
+
+/* ── Card ─────────────────────────────────────────────── */
+.card {
+  position: relative;
+  flex-shrink: 0;
+  width: 196px;
+  height: 298px;
+  background: linear-gradient(170deg, #1C1410 0%, #141008 100%);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 20px;
+  overflow: hidden;
+  text-decoration: none;
+  display: block;
+
+  /* Staggered entry */
+  animation: cardEntry 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: var(--delay, 0s);
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.3s ease,
+              box-shadow 0.4s ease;
+}
+
+@keyframes cardEntry {
+  from { opacity: 0; transform: translateY(32px) scale(0.96); }
+  to   { opacity: 1; transform: translateY(0)    scale(1); }
+}
+
+.card:hover {
+  transform: translateY(-14px);
+  border-color: rgba(196, 98, 45, 0.55);
+  box-shadow:
+    0 28px 60px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(196, 98, 45, 0.18),
+    0 0 36px rgba(196, 98, 45, 0.1) inset;
+}
+
+/* ── AR badge ─────────────────────────────────────────── */
+.arBadge {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 4;
+  background: rgba(196, 98, 45, 0.18);
+  border: 1px solid rgba(196, 98, 45, 0.4);
+  color: var(--accent);
+  font-size: 0.55rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.card:hover .arBadge {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ── Country meta (top) ───────────────────────────────── */
+.cardMeta {
+  position: absolute;
+  top: 0.85rem;
+  left: 0.85rem;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.cardFlag {
+  font-size: 1rem;
+  line-height: 1;
+  filter: drop-shadow(0 1px 3px rgba(0,0,0,0.5));
+}
+
+.cardCountry {
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.35);
+}
+
+/* ── Chibi positioner ─────────────────────────────────── */
+.chibiPos {
+  position: absolute;
+  bottom: 122px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+}
+
+/* ── Chibi float animation ────────────────────────────── */
+.chibiWrap {
+  display: block;
+  line-height: 0;
+  animation: chibiFloat 3.5s ease-in-out infinite;
+}
+
+/* Stagger the float phase per card */
+.card:nth-child(odd)  .chibiWrap { animation-duration: 3.2s; }
+.card:nth-child(3n)   .chibiWrap { animation-duration: 4.0s; }
+.card:nth-child(5n)   .chibiWrap { animation-duration: 2.8s; }
+
+/* On hover: bouncier float */
+.card:hover .chibiWrap {
+  animation: chibiFloatFast 1.2s ease-in-out infinite;
+}
+
+@keyframes chibiFloat {
+  0%, 100% { transform: translateY(0);     }
+  50%       { transform: translateY(-12px); }
+}
+
+@keyframes chibiFloatFast {
+  0%, 100% { transform: translateY(0);     }
+  40%       { transform: translateY(-18px); }
+  70%       { transform: translateY(-6px);  }
+}
+
+/* ── Chibi shadow ─────────────────────────────────────── */
+.chibiShadow {
+  position: absolute;
+  bottom: 118px;
+  left: 50%;
+  width: 54px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.45);
+  filter: blur(4px);
+  transform: translateX(-50%);
+  z-index: 1;
+  animation: shadowPulse 3.5s ease-in-out infinite;
+}
+
+.card:nth-child(odd)  .chibiShadow { animation-duration: 3.2s; }
+.card:nth-child(3n)   .chibiShadow { animation-duration: 4.0s; }
+.card:nth-child(5n)   .chibiShadow { animation-duration: 2.8s; }
+
+@keyframes shadowPulse {
+  0%, 100% { transform: translateX(-50%) scaleX(1);    opacity: 0.45; }
+  50%       { transform: translateX(-50%) scaleX(0.6);  opacity: 0.18; }
+}
+
+/* ── Monument image (bottom) ──────────────────────────── */
+.imgWrap {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 130px;
+  overflow: hidden;
+}
+
+.img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.card:hover .img {
+  transform: scale(1.1);
+}
+
+/* Gradient to blend chibi into image */
+.imgOverlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(20, 14, 8, 0.8) 0%,
+    rgba(10, 7, 4, 0.35) 45%,
+    rgba(0, 0, 0, 0.7) 100%
+  );
+}
+
+/* Monument name at bottom of image */
+.name {
+  position: absolute;
+  bottom: 0.65rem;
+  left: 0.75rem;
+  right: 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #fff;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  z-index: 1;
+}
+
+/* ── Edge fades ───────────────────────────────────────── */
+.fadeLeft,
+.fadeRight {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 100px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.fadeLeft {
+  left: 0;
+  background: linear-gradient(to right, #0D0905, transparent);
+}
+
+.fadeRight {
+  right: 0;
+  background: linear-gradient(to left, #0D0905, transparent);
+}

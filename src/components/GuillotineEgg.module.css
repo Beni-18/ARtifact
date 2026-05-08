@@ -1,0 +1,260 @@
+/* ── Stage — fixed bottom-right, slides up from below ──── */
+.stage {
+  position: fixed;
+  bottom: 0;
+  right: 60px;
+  z-index: 500;
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+
+  /* Off-screen to start */
+  transform: translateY(110%);
+  transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Slide up as soon as phase is anything except idle/done */
+.phase_appearing,
+.phase_ready,
+.phase_falling,
+.phase_marie,
+.phase_dialogue {
+  transform: translateY(0);
+}
+
+/* ── Guillotine frame wrapper ────────────────────────── */
+.frameWrap {
+  position: relative;
+  width: 90px;
+  height: 182px;
+  flex-shrink: 0;
+}
+
+/* ── Rope ─────────────────────────────────────────────── */
+.rope {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: 2px;
+  height: 18px;
+  background: linear-gradient(to bottom, #8B6020, #A07830);
+  transform: translateX(-50%);
+  border-radius: 1px;
+}
+
+/* ── Blade ────────────────────────────────────────────── */
+.blade {
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  transform-origin: top center;
+  will-change: transform;
+}
+
+/* Blade drops when 'falling' phase fires */
+.bladeFalling {
+  animation: bladeDrop 0.28s cubic-bezier(0.55, 0, 1, 0.45) forwards;
+}
+
+/* Resting state after fall */
+.bladeFallen {
+  transform: translateX(-50%) translateY(78px);
+}
+
+@keyframes bladeDrop {
+  from { transform: translateX(-50%) translateY(0);    }
+  to   { transform: translateX(-50%) translateY(78px); }
+}
+
+/* ── Marie ────────────────────────────────────────────── */
+.marieWrap {
+  align-self: flex-end;
+  position: relative;
+  animation: marieRise 0.6s 0.18s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  filter: drop-shadow(0 6px 14px rgba(0,0,0,0.22));
+}
+
+@keyframes marieRise {
+  from { opacity: 0; transform: translateY(36px) scale(0.72); }
+  to   { opacity: 1; transform: translateY(0)    scale(1);    }
+}
+
+.marieClickable {
+  cursor: pointer;
+  transition: filter 0.2s ease;
+}
+.marieClickable:hover {
+  filter: drop-shadow(0 6px 20px rgba(154,104,184,0.45));
+}
+
+/* Sparkle hint above her head */
+.hint {
+  position: absolute;
+  top: -10px;
+  right: -6px;
+  font-size: 1rem;
+  color: #D4AF37;
+  animation: sparkle 1.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes sparkle {
+  0%, 100% { transform: scale(1)   rotate(0deg);  opacity: 0.7; }
+  50%       { transform: scale(1.4) rotate(20deg); opacity: 1;   }
+}
+
+/* ── Dialogue popup ───────────────────────────────────── */
+.popup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: auto;
+  animation: popupRise 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes popupRise {
+  from { opacity: 0; transform: translateX(-50%) translateY(18px) scale(0.88); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0)    scale(1);    }
+}
+
+.popupMarie {
+  animation: marieRise 0.5s 0.06s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  margin-bottom: -10px;
+  z-index: 2;
+}
+
+/* ── Speech bubble ────────────────────────────────────── */
+.bubble {
+  position: relative;
+  background: #fff8fd;
+  border: 1.5px solid #d8c0e0;
+  border-radius: 16px;
+  box-shadow:
+    0 18px 52px rgba(0,0,0,0.18),
+    0 4px 14px rgba(0,0,0,0.08),
+    inset 0 1px 0 rgba(255,255,255,0.9);
+  width: clamp(280px, 320px, 88vw);
+  z-index: 1;
+}
+
+.bubbleHeader {
+  display: flex;
+  flex-direction: column;
+  padding: 0.75rem 2.5rem 0.5rem 1rem;
+  border-bottom: 1px solid #d8c0e0;
+  background: rgba(180,120,210,0.06);
+  border-radius: 16px 16px 0 0;
+}
+
+.name {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #8A52A8;
+  letter-spacing: 0.02em;
+}
+
+.year {
+  font-size: 0.63rem;
+  color: #9a80a8;
+  letter-spacing: 0.04em;
+}
+
+.close {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #f0e8f8;
+  border: 1px solid #d8c0e0;
+  color: #9a80a8;
+  font-size: 1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, color 0.15s;
+}
+.close:hover { background: #e0c0f0; color: #3a1060; }
+
+.speech {
+  padding: 0.875rem 1rem 0.5rem;
+  font-size: 0.84rem;
+  line-height: 1.62;
+  color: #241038;
+  margin: 0;
+  font-style: italic;
+  animation: textFade 0.28s ease both;
+}
+
+@keyframes textFade {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0);   }
+}
+
+.correction {
+  margin: 0 1rem 0.5rem;
+  padding: 0.5rem 0.75rem;
+  background: rgba(138,82,168,0.07);
+  border-left: 2.5px solid #8A52A8;
+  border-radius: 0 6px 6px 0;
+  font-size: 0.72rem;
+  color: #3a1060;
+  line-height: 1.55;
+  animation: textFade 0.28s 0.08s ease both;
+}
+
+.corrLabel {
+  font-weight: 700;
+  color: #8A52A8;
+  margin-right: 0.3rem;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 1rem 0.75rem;
+  border-top: 1px solid #d8c0e0;
+}
+
+.pager {
+  font-size: 0.63rem;
+  color: #9a80a8;
+  letter-spacing: 0.06em;
+}
+
+.next {
+  background: #8A52A8;
+  color: #fff;
+  border: none;
+  padding: 0.35rem 0.9rem;
+  border-radius: 20px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.15s;
+}
+.next:hover { background: #6A3A88; transform: translateY(-1px); }
+
+/* Bubble tail */
+.tail {
+  width: 0;
+  height: 0;
+  border-left: 10px solid transparent;
+  border-right: 10px solid transparent;
+  border-top: 10px solid #d8c0e0;
+  margin-top: -1px;
+  position: relative;
+}
+.tail::after {
+  content: '';
+  position: absolute;
+  top: -12px;
+  left: -9px;
+  border-left: 9px solid transparent;
+  border-right: 9px solid transparent;
+  border-top: 9px solid #fff8fd;
+}

@@ -1,0 +1,315 @@
+/* ── Layout ─────────────────────────────────────────── */
+.main {
+  min-height: 100vh;
+  background: var(--bg);
+}
+
+/* ── Hero ───────────────────────────────────────────── */
+.hero {
+  position: relative;
+  height: 100svh;
+  min-height: 600px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.bgWrapper {
+  position: absolute;
+  inset: -20% 0;
+  will-change: transform;
+}
+
+/* Two layers crossfade for the collage effect */
+.bgLayer {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  transition: opacity 1.8s ease-in-out;
+  animation: kenburns 24s ease-in-out infinite alternate;
+}
+
+@keyframes kenburns {
+  from { transform: scale(1.00); }
+  to   { transform: scale(1.07); }
+}
+
+/* Current image indicator dots */
+.bgDots {
+  position: absolute;
+  bottom: 5.5rem;
+  right: 2rem;
+  display: flex;
+  gap: 6px;
+  z-index: 3;
+}
+
+.bgDot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.25);
+  transition: background 0.4s ease, transform 0.4s ease;
+}
+
+.bgDotActive {
+  background: var(--accent);
+  transform: scale(1.4);
+}
+
+/* Base dark overlay */
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    160deg,
+    rgba(10, 8, 6, 0.72) 0%,
+    rgba(10, 8, 6, 0.48) 50%,
+    rgba(10, 8, 6, 0.65) 100%
+  );
+}
+
+/* Subtle noise grain for texture */
+.overlayGrain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+  pointer-events: none;
+}
+
+/* Vignette — darker at edges */
+.overlayVignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.45) 100%);
+  pointer-events: none;
+}
+
+/* ── Hero Content ────────────────────────────────────── */
+.content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  padding: 0 var(--space-md);
+  max-width: 920px;
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 1s var(--ease-out), transform 1s var(--ease-out);
+}
+.contentVisible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Eyebrow */
+.eyebrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-bottom: 1.75rem;
+  flex-wrap: wrap;
+}
+
+.eyebrowLabel {
+  color: rgba(255, 255, 255, 0.45) !important;
+}
+
+.cycleWord {
+  font-size: var(--font-caption);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+  transition: opacity 0.38s ease, transform 0.38s ease;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.cycleFade {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
+/* Title */
+.title {
+  color: #fff;
+  margin-bottom: 1.5rem;
+}
+
+.titleAR {
+  color: var(--accent);
+}
+
+/* Tagline */
+.tagline {
+  font-size: clamp(1rem, 1.5vw, 1.2rem);
+  font-weight: 300;
+  color: rgba(255, 255, 255, 0.65);
+  line-height: 1.8;
+  margin-bottom: var(--space-lg);
+  letter-spacing: 0.01em;
+}
+
+/* CTA group */
+.ctaGroup {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+}
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: var(--accent);
+  color: #fff;
+  padding: 1.1rem 2.25rem;
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  transition: transform 0.25s var(--ease-out), background 0.2s ease, box-shadow 0.25s ease;
+  box-shadow: 0 4px 24px rgba(196, 98, 45, 0.4);
+}
+
+.cta:hover {
+  background: #d4682a;
+  transform: translateY(-3px);
+  box-shadow: 0 10px 36px rgba(196, 98, 45, 0.55);
+}
+
+.arrow {
+  display: inline-block;
+  transition: transform 0.3s ease;
+}
+.cta:hover .arrow {
+  transform: translateX(5px);
+}
+
+/* ── Scroll Hint ─────────────────────────────────────── */
+.scrollHint {
+  position: absolute;
+  bottom: 2.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  opacity: 0;
+  transition: opacity 1.2s ease 1.4s;
+}
+.scrollHintVisible { opacity: 1; }
+
+.scrollLine {
+  width: 1px;
+  height: 48px;
+  background: rgba(255, 255, 255, 0.25);
+  animation: scrollPulse 2s ease-in-out infinite;
+  transform-origin: top center;
+}
+
+@keyframes scrollPulse {
+  0%, 100% { transform: scaleY(1);   opacity: 0.25; }
+  50%       { transform: scaleY(0.5); opacity: 0.7; }
+}
+
+/* ── Marquee ticker ──────────────────────────────────── */
+.marqueeWrap {
+  overflow: hidden;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  padding: 0.85rem 0;
+  user-select: none;
+}
+
+.marqueeTrack {
+  display: flex;
+  gap: 0;
+  width: max-content;
+  animation: marqueeScroll 32s linear infinite;
+}
+
+@keyframes marqueeScroll {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+.marqueeItem {
+  font-size: var(--font-caption);
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding: 0 2rem;
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+
+.marqueeDot {
+  font-size: var(--font-caption);
+  color: var(--accent);
+  opacity: 0.5;
+  padding: 0;
+  line-height: 1;
+  align-self: center;
+}
+
+/* Pause on hover */
+.marqueeWrap:hover .marqueeTrack {
+  animation-play-state: paused;
+}
+
+/* ── Proposition Strip ───────────────────────────────── */
+.strip {
+  padding: var(--space-xl) 0;
+  background: var(--bg);
+}
+
+.stripInner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xl);
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.statNum {
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  font-weight: 300;
+  letter-spacing: -0.03em;
+  color: var(--text);
+  line-height: 1;
+}
+
+.divider {
+  width: 1px;
+  height: 64px;
+  background: var(--border);
+  flex-shrink: 0;
+}
+
+/* ── Responsive ──────────────────────────────────────── */
+@media (max-width: 640px) {
+  .stripInner {
+    gap: var(--space-md);
+    flex-wrap: wrap;
+  }
+  .divider {
+    display: none;
+  }
+  .tagline br { display: none; }
+}

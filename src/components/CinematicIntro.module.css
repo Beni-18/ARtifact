@@ -1,0 +1,218 @@
+/* ── Root overlay ───────────────────────────────────── */
+.root {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #000;
+  overflow: hidden;
+}
+
+.exit {
+  animation: exitFade 0.4s ease forwards;
+}
+
+@keyframes exitFade {
+  to { opacity: 0; }
+}
+
+/* ── Image layer ────────────────────────────────────── */
+.imgWrap {
+  position: absolute;
+  inset: 0;
+}
+
+.img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* transform + objectPosition driven by inline style (JS) */
+  will-change: transform;
+}
+
+/* Film grain texture */
+.grain {
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  opacity: 0.055;
+  pointer-events: none;
+  mix-blend-mode: overlay;
+}
+
+/* White cut flash */
+.flash {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  z-index: 2;
+}
+
+/* Vignette always present */
+.vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at center, transparent 30%, rgba(0,0,0,0.65) 100%),
+    linear-gradient(to top, rgba(0,0,0,0.8) 0%, transparent 40%),
+    linear-gradient(to bottom, rgba(0,0,0,0.4) 0%, transparent 30%);
+  pointer-events: none;
+}
+
+/* ── Black title card (historical fact flash) ───────── */
+.card {
+  position: absolute;
+  inset: 0;
+  background: #090909;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  animation: cardFlash 0.08s ease both;
+}
+
+@keyframes cardFlash {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.cardRule {
+  width: 36px;
+  height: 2px;
+  background: #C4622D;
+  margin-bottom: 1.25rem;
+  animation: ruleSlide 0.2s ease both;
+  transform-origin: center;
+}
+
+.cardText {
+  font-size: clamp(2rem, 7vw, 6rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #fff;
+  text-align: center;
+  margin: 0;
+  text-transform: uppercase;
+  line-height: 1;
+  animation: cardTextSlam 0.18s cubic-bezier(0.16,1,0.3,1) both;
+  padding: 0 2rem;
+}
+
+@keyframes cardTextSlam {
+  from { opacity: 0; transform: scale(1.12); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+/* ── Image hidden during card frames ─────────────────── */
+.imgHidden { opacity: 0; }
+
+/* ── Title phase ────────────────────────────────────── */
+.titleWrap {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 0 10vw;
+  /* Darken image behind title */
+  background: rgba(0,0,0,0.55);
+  animation: titleFadeIn 0.35s ease both;
+}
+
+@keyframes titleFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.titleRule {
+  width: 48px;
+  height: 3px;
+  background: #C4622D;
+  margin-bottom: 1.5rem;
+  animation: ruleSlide 0.4s cubic-bezier(0.16,1,0.3,1) both;
+  transform-origin: left;
+}
+
+@keyframes ruleSlide {
+  from { transform: scaleX(0); opacity: 0; }
+  to   { transform: scaleX(1); opacity: 1; }
+}
+
+.titleMeta {
+  font-size: clamp(0.7rem, 1.5vw, 0.85rem);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.55);
+  margin: 0 0 0.75rem;
+  font-weight: 400;
+  animation: metaSlide 0.5s 0.1s cubic-bezier(0.16,1,0.3,1) both;
+}
+
+@keyframes metaSlide {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Title — each character animates in individually */
+.title {
+  font-size: clamp(3.5rem, 9vw, 9rem);
+  font-weight: 300;
+  letter-spacing: -0.025em;
+  color: #fff;
+  margin: 0 0 1.5rem;
+  line-height: 0.95;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.02em;
+}
+
+.titleChar {
+  display: inline-block;
+  animation: charSlam 0.45s cubic-bezier(0.16,1,0.3,1) both;
+  will-change: transform, opacity;
+}
+
+@keyframes charSlam {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scaleY(0.7);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scaleY(1);
+  }
+}
+
+.titleTagline {
+  font-size: clamp(0.85rem, 2vw, 1.1rem);
+  color: rgba(255,255,255,0.5);
+  margin: 0;
+  max-width: 480px;
+  line-height: 1.6;
+  font-weight: 300;
+  animation: metaSlide 0.5s 0.3s cubic-bezier(0.16,1,0.3,1) both;
+}
+
+/* ── Skip button ────────────────────────────────────── */
+.skip {
+  position: absolute;
+  top: 1.5rem;
+  right: 1.5rem;
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.2);
+  color: rgba(255,255,255,0.55);
+  padding: 0.4rem 1rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  border-radius: 20px;
+  transition: background 0.2s ease, color 0.2s ease;
+  z-index: 10;
+  backdrop-filter: blur(8px);
+}
+
+.skip:hover {
+  background: rgba(255,255,255,0.2);
+  color: #fff;
+}

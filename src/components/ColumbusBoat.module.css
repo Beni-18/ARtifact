@@ -1,0 +1,212 @@
+/* ── Ship wrapper — fixed to viewport ──────────────── */
+.shipWrap {
+  position: fixed;
+  right: -140px;          /* start off-screen right */
+  z-index: 200;
+  pointer-events: auto;
+  cursor: pointer;
+  animation: sailAcross linear forwards;
+}
+
+@keyframes sailAcross {
+  from { transform: translateX(0); }
+  to   { transform: translateX(calc(-100vw - 280px)); }
+}
+
+/* ── Ship SVG bobs on waves ─────────────────────────── */
+.ship svg {
+  animation: waveBob 2.4s ease-in-out infinite;
+  display: block;
+  filter: drop-shadow(0 4px 12px rgba(0,0,0,0.18));
+}
+
+@keyframes waveBob {
+  0%, 100% { transform: translateY(0) rotate(-1deg); }
+  50%       { transform: translateY(-6px) rotate(1deg); }
+}
+
+.shipStopped { animation: none !important; }
+.shipStopped svg { animation-play-state: paused; }
+
+/* Click hint */
+.clickHint {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #C4622D;
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: hintPop 1.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes hintPop {
+  0%, 100% { transform: scale(1); }
+  50%       { transform: scale(1.3); }
+}
+
+/* ── Popup container (position set via inline style) ─ */
+.popup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: auto;
+  animation: popupRise 0.45s cubic-bezier(0.34,1.56,0.64,1) both;
+}
+
+@keyframes popupRise {
+  from { opacity: 0; transform: translateX(-50%) translateY(20px) scale(0.85); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+}
+
+/* ── Columbus rises from below ────────────────────── */
+.columbusWrap {
+  animation: columbusRise 0.5s 0.1s cubic-bezier(0.34,1.56,0.64,1) both;
+  transform-origin: bottom center;
+  margin-bottom: -8px;
+  z-index: 2;
+}
+
+@keyframes columbusRise {
+  from { transform: translateY(30px) scale(0.7); opacity: 0; }
+  to   { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+/* ── Speech bubble ──────────────────────────────────── */
+.bubble {
+  position: relative;
+  background: #fffef8;
+  border: 1.5px solid #e8d8b0;
+  border-radius: 16px;
+  box-shadow:
+    0 16px 48px rgba(0,0,0,0.18),
+    0 4px 12px rgba(0,0,0,0.08),
+    inset 0 1px 0 rgba(255,255,255,0.9);
+  width: clamp(270px, 310px, 88vw);
+  z-index: 1;
+}
+
+.bubbleHeader {
+  display: flex;
+  flex-direction: column;
+  padding: 0.75rem 2.5rem 0.5rem 1rem;
+  border-bottom: 1px solid #e8d8b0;
+  background: rgba(196,98,45,0.04);
+  border-radius: 16px 16px 0 0;
+}
+
+.name {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #C4622D;
+  letter-spacing: 0.02em;
+}
+
+.year {
+  font-size: 0.63rem;
+  color: #9a8060;
+  letter-spacing: 0.04em;
+}
+
+.close {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #f0e8d8;
+  border: 1px solid #e8d8b0;
+  color: #9a8060;
+  font-size: 1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition: background 0.15s, color 0.15s;
+}
+.close:hover { background: #e0c8a0; color: #4a3010; }
+
+.speech {
+  padding: 0.875rem 1rem 0.5rem;
+  font-size: 0.83rem;
+  line-height: 1.6;
+  color: #2a1a08;
+  margin: 0;
+  font-style: italic;
+  animation: textFade 0.3s ease both;
+}
+
+@keyframes textFade {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.correction {
+  margin: 0 1rem 0.5rem;
+  padding: 0.5rem 0.75rem;
+  background: rgba(196,98,45,0.07);
+  border-left: 2.5px solid #C4622D;
+  border-radius: 0 6px 6px 0;
+  font-size: 0.72rem;
+  color: #5a3010;
+  line-height: 1.5;
+  animation: textFade 0.3s 0.1s ease both;
+}
+
+.correctionLabel {
+  font-weight: 700;
+  color: #C4622D;
+  margin-right: 0.3rem;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 1rem 0.75rem;
+  border-top: 1px solid #e8d8b0;
+}
+
+.pager { font-size: 0.63rem; color: #9a8060; letter-spacing: 0.06em; }
+
+.next {
+  background: #C4622D;
+  color: #fff;
+  border: none;
+  padding: 0.35rem 0.875rem;
+  border-radius: 20px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.15s;
+}
+.next:hover { background: #a84e22; transform: translateY(-1px); }
+
+/* Bubble tail pointing down */
+.tail {
+  width: 0;
+  height: 0;
+  border-left: 10px solid transparent;
+  border-right: 10px solid transparent;
+  border-top: 10px solid #e8d8b0;
+  margin-top: -1px;
+  position: relative;
+}
+.tail::after {
+  content: '';
+  position: absolute;
+  top: -12px;
+  left: -9px;
+  border-left: 9px solid transparent;
+  border-right: 9px solid transparent;
+  border-top: 9px solid #fffef8;
+}
