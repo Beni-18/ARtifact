@@ -1,11 +1,11 @@
 import { useCallback, useRef } from 'react'
 import { monuments } from '../data/monuments'
 import { CHIBI_MAP, FLAG_MAP } from './ChibiCharacter'
-import { useZoomTransition } from '../context/TransitionContext'
+import { useCinematic } from '../context/CinematicContext'
 import styles from './LandingChibis.module.css'
 
 export default function LandingChibis() {
-  const { startTransition } = useZoomTransition()
+  const { trigger } = useCinematic()
   const trackRef   = useRef(null)
   const dragging   = useRef(false)
   const startX     = useRef(0)
@@ -29,10 +29,8 @@ export default function LandingChibis() {
   const handleClick = useCallback((e, monument) => {
     e.preventDefault()
     if (dragged.current) return
-    const card = e.currentTarget
-    const rect = card.getBoundingClientRect()
-    startTransition(monument.image, rect, `/monument/${monument.id}`)
-  }, [startTransition])
+    trigger(monument)
+  }, [trigger])
 
   return (
     <section className={styles.section}>

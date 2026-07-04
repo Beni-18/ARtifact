@@ -15,6 +15,8 @@ const SLIDES = [
     unit:  'UNESCO sites in active danger',
     bg:    wm('Angkor_Wat,_wall_details.JPG'),
     tint:  'rgba(10,5,2,0.72)',
+    photo: wm('Angkor_Wat,_wall_details.JPG'),
+    photoAlt: 'Stone carvings at Angkor Wat',
   },
   {
     id:    'loss',
@@ -25,6 +27,8 @@ const SLIDES = [
     unit:  'Years of history — irreplaceable',
     bg:    wm('Colosseum_at_night_-_wide_angle.JPG'),
     tint:  'rgba(4,8,18,0.74)',
+    photo: wm('Colosseum_at_night_-_wide_angle.JPG'),
+    photoAlt: 'The Colosseum at night',
   },
   {
     id:    'access',
@@ -35,6 +39,8 @@ const SLIDES = [
     unit:  'People who deserve access',
     bg:    wm('Taj_Mahal_(Edited).jpeg'),
     tint:  'rgba(4,6,14,0.68)',
+    photo: wm('Taj_Mahal_(Edited).jpeg'),
+    photoAlt: 'The Taj Mahal',
   },
   {
     id:    'artifact',
@@ -113,11 +119,10 @@ function Slide({ slide, index }) {
           )}
         </div>
 
-        {/* Right — 3D model or accent graphic */}
-        <div className={styles.visualCol}>
-          {slide.isModel ? (
+        {/* Right — 3D model only (nothing here for story slides) */}
+        {slide.isModel && (
+          <div className={styles.visualCol}>
             <div className={styles.modelWrap}>
-              {/* Decorative ring */}
               <div className={styles.modelRing} aria-hidden />
               <model-viewer
                 src="/models/eiffel-tower.glb"
@@ -134,12 +139,8 @@ function Slide({ slide, index }) {
                 style={{ width: '100%', height: '100%', background: 'transparent' }}
               />
             </div>
-          ) : (
-            <div className={styles.accentQuote} aria-hidden>
-              <span className={styles.accentNum}>{index + 1}</span>
-            </div>
-          )}
-        </div>
+          </div>
+        )}
       </div>
     </section>
   )

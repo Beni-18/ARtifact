@@ -1,10 +1,11 @@
 /* ── Root ─────────────────────────────────────────────── */
 .root {
   position: relative;
-  height: 100svh;
-  min-height: 560px;
+  /* taller so users actually scroll & explore */
   background: #06060a;
   overflow: hidden;
+  /* Smooth visual bleed from section above */
+  margin-top: -2px;
 }
 
 /* ── Section label (top-left overlay) ────────────────── */
@@ -36,12 +37,16 @@
 /* ── Track ────────────────────────────────────────────── */
 .track {
   display: flex;
-  height: 100%;
+  /* each slide = full viewport height */
+  height: 100svh;
+  min-height: 600px;
   overflow-x: auto;
   overflow-y: hidden;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
   -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
+  /* momentum scrolling on iOS */
   -webkit-overflow-scrolling: touch;
 }
 
@@ -57,6 +62,9 @@
   overflow: hidden;
   display: flex;
   align-items: center;
+  /* subtle scale-up on non-active slides for depth */
+  transform: scale(1.0);
+  transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* ── Background image (Ken Burns) ────────────────────── */
@@ -317,6 +325,55 @@
 .dotActive {
   background: var(--accent);
   transform: scale(1.5);
+}
+
+/* ── Scroll-to hint (animated chevrons at bottom) ────── */
+.scrollHint {
+  position: absolute;
+  bottom: 1.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  pointer-events: none;
+  opacity: 0;
+  animation: hintFade 1s ease 2s forwards;
+}
+
+@keyframes hintFade {
+  to { opacity: 1; }
+}
+
+.scrollHint span {
+  display: block;
+  width: 18px;
+  height: 10px;
+  border-right: 1.5px solid rgba(196,98,45,0.55);
+  border-bottom: 1.5px solid rgba(196,98,45,0.55);
+  transform: rotate(45deg);
+  animation: chevronBounce 1.6s ease-in-out infinite;
+}
+
+.scrollHint span:nth-child(2) { animation-delay: 0.2s; opacity: 0.6; }
+.scrollHint span:nth-child(3) { animation-delay: 0.4s; opacity: 0.3; }
+
+@keyframes chevronBounce {
+  0%, 100% { transform: rotate(45deg) translateY(0); }
+  50%       { transform: rotate(45deg) translateY(4px); }
+}
+
+/* ── Top entrance fade-in edge ─────────────────────────── */
+.root::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 120px;
+  background: linear-gradient(to bottom, rgba(6,6,10,1) 0%, transparent 100%);
+  z-index: 5;
+  pointer-events: none;
 }
 
 /* ── Responsive ───────────────────────────────────────── */

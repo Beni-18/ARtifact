@@ -52,7 +52,6 @@ function App() {
         {!isLanding && <Navbar />}
 
         {/* ── Global easter eggs (hidden on AR viewer) ── */}
-        {/* GuillotineEgg lives in Detail.jsx — it's monument-specific */}
         {!isAR && (
           <>
             <ColumbusBoat />

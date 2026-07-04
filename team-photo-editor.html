@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>ARtifact — Team Frame</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--acc:#C4622D;--bg:#06060a;--font:'Inter',system-ui,sans-serif}
+body{background:var(--bg);color:#fff;font-family:var(--font);min-height:100vh;
+     display:flex;flex-direction:column;align-items:center;padding:2.5rem 1rem 5rem;gap:2rem}
+
+header{text-align:center}
+.logo{font-size:1.8rem;font-weight:200;letter-spacing:-0.03em}
+.logo b{color:var(--acc);font-weight:700}
+.sub{font-size:.6rem;font-weight:600;letter-spacing:.22em;text-transform:uppercase;
+     color:rgba(255,255,255,.28);margin-top:.4rem}
+
+#dropzone{width:min(600px,100%);border:1.5px dashed rgba(196,98,45,.4);border-radius:8px;
+           padding:3rem 2rem;text-align:center;cursor:pointer;
+           background:rgba(196,98,45,.04);transition:border-color .2s,background .2s}
+#dropzone:hover,#dropzone.over{border-color:var(--acc);background:rgba(196,98,45,.09)}
+#dropzone p{font-size:.82rem;color:rgba(255,255,255,.38);line-height:1.75}
+#dropzone strong{color:var(--acc)}
+#fileInput{display:none}
+
+#canvasWrap{display:none;flex-direction:column;align-items:center;gap:1.5rem;width:100%}
+#canvasWrap.visible{display:flex}
+canvas{max-width:min(960px,100%);height:auto;border-radius:3px;
+       box-shadow:0 32px 80px rgba(0,0,0,.85),0 0 0 1px rgba(196,98,45,.18)}
+
+.btn-row{display:flex;gap:.75rem;flex-wrap:wrap;justify-content:center}
+button{font-family:var(--font);font-size:.68rem;font-weight:600;letter-spacing:.14em;
+       text-transform:uppercase;padding:.65rem 1.4rem;border-radius:4px;cursor:pointer;
+       transition:all .2s;border:1px solid rgba(196,98,45,.4);
+       background:rgba(196,98,45,.1);color:var(--acc)}
+button:hover{background:rgba(196,98,45,.22);border-color:var(--acc);transform:translateY(-1px)}
+button.primary{background:var(--acc);color:#fff;border-color:var(--acc)}
+button.primary:hover{background:#d96e38}
+
+.hint{font-size:.62rem;color:rgba(255,255,255,.22);letter-spacing:.1em;text-align:center;margin-top:-.5rem}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo"><b>AR</b>tifact · Team Frame Generator</div>
+  <p class="sub">Drop photo · Apply brand frame · Download</p>
+</header>
+
+<div id="dropzone" onclick="document.getElementById('fileInput').click()">
+  <p><strong>Drop your team photo here</strong><br/>or click to choose a file<br/>
+  <br/><span style="font-size:.72rem">JPG · PNG · Any size — exports at full resolution</span></p>
+  <input type="file" id="fileInput" accept="image/*"/>
+</div>
+
+<div id="canvasWrap">
+  <canvas id="c"></canvas>
+  <div class="btn-row">
+    <button onclick="document.getElementById('fileInput').click()">Change Photo</button>
+    <button class="primary" onclick="download()">↓ Download PNG</button>
+  </div>
+  <p class="hint">Exports at original photo resolution</p>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════
+   LOAD
+═══════════════════════════════════════════════════ */
+let img = null
+
+const dz  = document.getElementById('dropzone')
+const inp = document.getElementById('fileInput')
+
+dz.addEventListener('dragover',  e=>{e.preventDefault();dz.classList.add('over')})
+dz.addEventListener('dragleave', ()=>dz.classList.remove('over'))
+dz.addEventListener('drop', e=>{e.preventDefault();dz.classList.remove('over');load(e.dataTransfer.files[0])})
+inp.addEventListener('change', ()=>load(inp.files[0]))
+
+function load(f){
+  if(!f) return
+  const r = new FileReader()
+  r.onload = ev=>{
+    const i = new Image()
+    i.onload = ()=>{img=i; dz.style.display='none'; document.getElementById('canvasWrap').classList.add('visible'); render()}
+    i.src = ev.target.result
+  }
+  r.readAsDataURL(f)
+}
+
+/* ═══════════════════════════════════════════════════
+   RENDER
+═══════════════════════════════════════════════════ */
+function render(){
+  if(!img) return
+  const W = img.naturalWidth, H = img.naturalHeight
+  const c = document.getElementById('c')
+  c.width = W; c.height = H
+  const ctx = c.getContext('2d')
+
+  // ── 1. Photo ──────────────────────────────────────
+  ctx.drawImage(img, 0, 0, W, H)
+
+  // ── 2. Dark frame border ──────────────────────────
+  const FT = Math.round(Math.min(W,H) * 0.09)   // frame thickness (uniform)
+  const AMBER = '#C4622D'
+  const CHARCOAL = '#0c0c11'
+
+  // four sides
+  ;[
+    [0, 0, W, FT],          // top
+    [0, H-FT, W, FT],       // bottom
+    [0, 0, FT, H],          // left
+    [W-FT, 0, FT, H],       // right
+  ].forEach(([x,y,w,h])=>{ ctx.fillStyle=CHARCOAL; ctx.fillRect(x,y,w,h) })
+
+  // ── 3. Amber inner trim rule ──────────────────────
+  const trimLW = Math.max(1.5, W*0.0015)
+  ctx.strokeStyle = AMBER
+  ctx.lineWidth   = trimLW
+  ctx.strokeRect(FT + trimLW*2.5, FT + trimLW*2.5, W - (FT+trimLW*2.5)*2, H - (FT+trimLW*2.5)*2)
+
+  // Thin outer rule just inside canvas edge
+  ctx.globalAlpha = 0.35
+  ctx.lineWidth   = trimLW * 0.6
+  ctx.strokeRect(trimLW*3, trimLW*3, W-trimLW*6, H-trimLW*6)
+  ctx.globalAlpha = 1
+
+  // ── 4. Corner ornaments ───────────────────────────
+  drawCornerOrnaments(ctx, W, H, FT, AMBER)
+
+  // ── 5. Monuments (top-right, peeking into photo) ──
+  drawMonuments(ctx, W, H, FT, AMBER)
+
+  // ── 6. ARtifact logo (top-left in frame) ─────────
+  drawLogo(ctx, W, H, FT, AMBER)
+
+  // ── 7. Quote (bottom centre) ──────────────────────
+  drawQuote(ctx, W, H, FT, AMBER)
+
+  // ── 8. Map pins (bottom frame edge) ───────────────
+  drawMapPins(ctx, W, H, FT, AMBER)
+}
+
+/* ═══════════════════════════════════════════════════
+   CORNER ORNAMENTS
+═══════════════════════════════════════════════════ */
+function drawCornerOrnaments(ctx, W, H, FT, color){
+  ctx.save()
+  const arm  = FT * 0.35
+  const off  = FT * 0.18        // offset from corner
+  const lw   = Math.max(1, W*0.0012)
+  const corners = [
+    [off, off],                  // TL
+    [W-off, off],                // TR
+    [off, H-off],                // BL
+    [W-off, H-off],              // BR
+  ]
+  ctx.strokeStyle = color
+  ctx.globalAlpha = 0.55
+  ctx.lineWidth   = lw
+  ctx.lineCap     = 'round'
+  ctx.shadowColor = color
+  ctx.shadowBlur  = lw * 4
+
+  corners.forEach(([cx,cy],i)=>{
+    const sx = i % 2 === 0 ? 1 : -1   // flip x for right corners
+    const sy = i < 2 ? 1 : -1          // flip y for bottom corners
+    ctx.beginPath()
+    ctx.moveTo(cx, cy + sy*arm); ctx.lineTo(cx, cy); ctx.lineTo(cx + sx*arm, cy)
+    ctx.stroke()
+    // Small square dot at corner
+    const sq = lw * 2.5
+    ctx.fillStyle = color
+    ctx.fillRect(cx - sq/2, cy - sq/2, sq, sq)
+  })
+  ctx.restore()
+}
+
+/* ═══════════════════════════════════════════════════
+   MONUMENT LINE-ART
+═══════════════════════════════════════════════════ */
+function drawMonuments(ctx, W, H, FT, color){
+  // Monuments cluster: upper-right
+  // They extend from y=0 (top of canvas) down to ~FT*2.2 (peeking into photo)
+  // Fade out where they cross the inner frame line (y = FT)
+
+  const baseY   = FT * 2.0   // how far into photo they extend
+  const innerY  = FT          // inner frame line y
+  const lw      = Math.max(1.2, W * 0.0012)
+  const LIGHT   = '#e8a070'   // slightly lighter amber for line art visibility
+
+  ctx.save()
+  ctx.shadowColor = color
+  ctx.shadowBlur  = lw * 5
+
+  // Clip: only draw in the top-right region
+  // No clipping — we use per-draw alpha fade instead
+
+  // ── TAJ MAHAL — leftmost of three, widest
+  const TW = W * 0.14, TH = baseY * 0.88
+  const TX = W * 0.62, TY = FT - TH     // base at inner frame line
+  drawTaj(ctx, TX, TY, TW, TH, LIGHT, lw, innerY, baseY)
+
+  // ── EIFFEL TOWER — tallest, centre of group
+  const EW = W * 0.07, EH = baseY * 1.05
+  const EX = W * 0.77, EY = FT - EH
+  drawEiffel(ctx, EX, EY, EW, EH, LIGHT, lw, innerY, baseY)
+
+  // ── STATUE OF LIBERTY — rightmost
+  const SW = W * 0.08, SH = baseY * 0.78
+  const SX = W * 0.86, SY = FT - SH
+  drawLiberty(ctx, SX, SY, SW, SH, LIGHT, lw, innerY, baseY)
+
+  ctx.restore()
+}
+
+/* helper: draw a line with opacity fading as y increases past fadeStart */
+function fadeLine(ctx, points, color, lw, fadeStart, fadeEnd){
+  if(points.length < 2) return
+  for(let i=0;i<points.length-1;i++){
+    const [x1,y1] = points[i], [x2,y2] = points[i+1]
+    const midY = (y1+y2)/2
+    const alpha = midY < fadeStart ? 0.85
+                : midY > fadeEnd   ? 0
+                : 0.85 * (1 - (midY-fadeStart)/(fadeEnd-fadeStart))
+    if(alpha <= 0) continue
+    ctx.globalAlpha = alpha
+    ctx.strokeStyle = color
+    ctx.lineWidth   = lw
+    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke()
+  }
+}
+
+function fadeArc(ctx, x, y, r, sAngle, eAngle, color, lw, fadeStart, fadeEnd){
+  const midY = y + Math.sin((sAngle+eAngle)/2)*r
+  const alpha = midY < fadeStart ? 0.85
+              : midY > fadeEnd   ? 0
+              : 0.85 * (1 - (midY-fadeStart)/(fadeEnd-fadeStart))
+  if(alpha<=0) return
+  ctx.globalAlpha = alpha
+  ctx.strokeStyle = color; ctx.lineWidth = lw
+  ctx.beginPath(); ctx.arc(x,y,r,sAngle,eAngle); ctx.stroke()
+}
+
+/* ── TAJ MAHAL ──────────────────────────────────── */
+function drawTaj(ctx, bx, by, bw, bh, col, lw, iY, baseY){
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round'
+
+  const x = n => bx + bw*n
+  const y = n => by + bh*n
+
+  // Finial / spire above main dome
+  fadeLine(ctx, [[x(.5),y(0)],[x(.5),y(.09)]], col, lw, iY, baseY)
+  fadeArc(ctx, x(.5),y(.09),bw*.02,Math.PI*1.5,Math.PI*.5, col, lw, iY, baseY)
+
+  // Main dome arc
+  fadeArc(ctx, x(.5),y(.30),bw*.20,Math.PI,0, col, lw*1.2, iY, baseY)
+
+  // Left small dome
+  fadeArc(ctx, x(.20),y(.42),bw*.065,Math.PI,0, col, lw, iY, baseY)
+  fadeLine(ctx, [[x(.20),y(.42)],[x(.20),y(.88)]], col, lw*.8, iY, baseY)
+  fadeLine(ctx, [[x(.14),y(.42)],[x(.26),y(.42)]], col, lw*.8, iY, baseY)
+  // left minaret rings
+  ;[.52,.62,.72].forEach(ry=>{fadeLine(ctx,[[x(.17),y(ry)],[x(.23),y(ry)]],col,lw*.6,iY,baseY)})
+
+  // Right small dome
+  fadeArc(ctx, x(.80),y(.42),bw*.065,Math.PI,0, col, lw, iY, baseY)
+  fadeLine(ctx, [[x(.80),y(.42)],[x(.80),y(.88)]], col, lw*.8, iY, baseY)
+  fadeLine(ctx, [[x(.74),y(.42)],[x(.86),y(.42)]], col, lw*.8, iY, baseY)
+  ;[.52,.62,.72].forEach(ry=>{fadeLine(ctx,[[x(.77),y(ry)],[x(.83),y(ry)]],col,lw*.6,iY,baseY)})
+
+  // Main body vertical sides
+  fadeLine(ctx,[[x(.33),y(.30)],[x(.33),y(.80)]],col,lw,iY,baseY)
+  fadeLine(ctx,[[x(.67),y(.30)],[x(.67),y(.80)]],col,lw,iY,baseY)
+  // Body bottom
+  fadeLine(ctx,[[x(.33),y(.80)],[x(.67),y(.80)]],col,lw,iY,baseY)
+
+  // Central arch
+  fadeArc(ctx, x(.50),y(.73),bw*.10,Math.PI,0, col, lw, iY, baseY)
+  fadeLine(ctx,[[x(.40),y(.73)],[x(.40),y(.80)]],col,lw*.8,iY,baseY)
+  fadeLine(ctx,[[x(.60),y(.73)],[x(.60),y(.80)]],col,lw*.8,iY,baseY)
+
+  // Side arches (decorative)
+  ;[[.20,.55],[.80,.55]].forEach(([ax,ay])=>{
+    fadeArc(ctx,x(ax),y(ay),bw*.065,Math.PI,0,col,lw*.7,iY,baseY)
+  })
+
+  // Platform base
+  fadeLine(ctx,[[x(.08),y(.80)],[x(.08),y(.92)],[x(.92),y(.92)],[x(.92),y(.80)]],col,lw,iY,baseY)
+  fadeLine(ctx,[[x(0),y(.92)],[x(0),y(1.0)],[x(1),y(1.0)],[x(1),y(.92)]],col,lw*.8,iY,baseY)
+}
+
+/* ── EIFFEL TOWER ───────────────────────────────── */
+function drawEiffel(ctx, bx, by, bw, bh, col, lw, iY, baseY){
+  ctx.lineCap='round'; ctx.lineJoin='round'
+  const x = n => bx + bw*n
+  const y = n => by + bh*n
+
+  // Spire
+  fadeLine(ctx,[[x(.50),y(0)],[x(.50),y(.06)]],col,lw,iY,baseY)
+
+  // Upper section (narrow trapezoid)
+  fadeLine(ctx,[[x(.50),y(.06)],[x(.40),y(.18)],[x(.60),y(.18)],[x(.50),y(.06)]],col,lw,iY,baseY)
+  fadeLine(ctx,[[x(.38),y(.18)],[x(.62),y(.18)]],col,lw*.7,iY,baseY)
+
+  // 1st floor platform line
+  fadeLine(ctx,[[x(.32),y(.30)],[x(.68),y(.30)]],col,lw*1.1,iY,baseY)
+
+  // Middle section
+  fadeLine(ctx,[[x(.40),y(.18)],[x(.32),y(.30)]],col,lw,iY,baseY)
+  fadeLine(ctx,[[x(.60),y(.18)],[x(.68),y(.30)]],col,lw,iY,baseY)
+
+  // Cross braces upper
+  fadeLine(ctx,[[x(.42),y(.18)],[x(.60),y(.30)]],col,lw*.5,iY,baseY)
+  fadeLine(ctx,[[x(.58),y(.18)],[x(.40),y(.30)]],col,lw*.5,iY,baseY)
+
+  // 2nd floor platform
+  fadeLine(ctx,[[x(.24),y(.48)],[x(.76),y(.48)]],col,lw*1.1,iY,baseY)
+
+  // Lower middle
+  fadeLine(ctx,[[x(.32),y(.30)],[x(.24),y(.48)]],col,lw,iY,baseY)
+  fadeLine(ctx,[[x(.68),y(.30)],[x(.76),y(.48)]],col,lw,iY,baseY)
+
+  // Cross braces lower-middle
+  fadeLine(ctx,[[x(.33),y(.30)],[x(.74),y(.48)]],col,lw*.5,iY,baseY)
+  fadeLine(ctx,[[x(.67),y(.30)],[x(.26),y(.48)]],col,lw*.5,iY,baseY)
+
+  // Wide base legs
+  fadeLine(ctx,[[x(.24),y(.48)],[x(.05),y(1.0)]],col,lw*1.1,iY,baseY)
+  fadeLine(ctx,[[x(.76),y(.48)],[x(.95),y(1.0)]],col,lw*1.1,iY,baseY)
+
+  // Inner struts of base legs
+  fadeLine(ctx,[[x(.24),y(.48)],[x(.30),y(1.0)]],col,lw*.7,iY,baseY)
+  fadeLine(ctx,[[x(.76),y(.48)],[x(.70),y(1.0)]],col,lw*.7,iY,baseY)
+
+  // Cross braces in base
+  fadeLine(ctx,[[x(.08),y(.72)],[x(.30),y(.90)]],col,lw*.45,iY,baseY)
+  fadeLine(ctx,[[x(.28),y(.72)],[x(.08),y(.90)]],col,lw*.45,iY,baseY)
+  fadeLine(ctx,[[x(.72),y(.72)],[x(.92),y(.90)]],col,lw*.45,iY,baseY)
+  fadeLine(ctx,[[x(.92),y(.72)],[x(.72),y(.90)]],col,lw*.45,iY,baseY)
+
+  // Base arch
+  fadeLine(ctx,[[x(.05),y(1.0)],[x(.95),y(1.0)]],col,lw*.8,iY,baseY)
+  fadeLine(ctx,[[x(.30),y(1.0)],[x(.70),y(1.0)]],col,lw*.8,iY,baseY)
+}
+
+/* ── STATUE OF LIBERTY ──────────────────────────── */
+function drawLiberty(ctx, bx, by, bw, bh, col, lw, iY, baseY){
+  ctx.lineCap='round'; ctx.lineJoin='round'
+  const x = n => bx + bw*n
+  const y = n => by + bh*n
+
+  // Torch flame (top)
+  fadeArc(ctx,x(.78),y(.04),bw*.045,Math.PI*1.2,Math.PI*.3*-1+Math.PI, col,lw*.8,iY,baseY)
+  fadeLine(ctx,[[x(.78),y(.08)],[x(.78),y(.20)]],col,lw*.9,iY,baseY)  // torch handle
+
+  // Raised arm (right)
+  fadeLine(ctx,[[x(.60),y(.35)],[x(.78),y(.20)]],col,lw,iY,baseY)
+
+  // Head circle
+  fadeArc(ctx,x(.44),y(.28),bw*.09,0,Math.PI*2,col,lw,iY,baseY)
+
+  // Crown spikes (5)
+  for(let i=0;i<5;i++){
+    const a = (i/(4)) * Math.PI - Math.PI*0.05
+    const cx = x(.44) + Math.cos(a-Math.PI*.5)*bw*.09
+    const cy = y(.28) + Math.sin(a-Math.PI*.5)*bw*.09
+    const ex = x(.44) + Math.cos(a-Math.PI*.5)*bw*.175
+    const ey = y(.28) + Math.sin(a-Math.PI*.5)*bw*.175
+    fadeLine(ctx,[[cx,cy],[ex,ey]],col,lw*.8,iY,baseY)
+  }
+
+  // Body / robe
+  fadeLine(ctx,[[x(.35),y(.36)],[x(.28),y(.74)]],col,lw*1.1,iY,baseY)  // left side
+  fadeLine(ctx,[[x(.56),y(.36)],[x(.62),y(.74)]],col,lw*1.1,iY,baseY)  // right side
+  fadeLine(ctx,[[x(.28),y(.74)],[x(.62),y(.74)]],col,lw,iY,baseY)       // hem
+
+  // Robe drape lines
+  fadeLine(ctx,[[x(.40),y(.38)],[x(.36),y(.74)]],col,lw*.4,iY,baseY)
+  fadeLine(ctx,[[x(.50),y(.38)],[x(.52),y(.74)]],col,lw*.4,iY,baseY)
+
+  // Left arm / tablet
+  fadeLine(ctx,[[x(.35),y(.40)],[x(.18),y(.55)]],col,lw*.9,iY,baseY)
+  // Tablet rectangle
+  fadeLine(ctx,[[x(.15),y(.52)],[x(.10),y(.68)],[x(.22),y(.72)],[x(.27),y(.56)],[x(.15),y(.52)]],col,lw*.7,iY,baseY)
+
+  // Pedestal/base
+  fadeLine(ctx,[[x(.22),y(.74)],[x(.22),y(.85)],[x(.68),y(.85)],[x(.68),y(.74)]],col,lw,iY,baseY)
+  fadeLine(ctx,[[x(.18),y(.85)],[x(.18),y(1.0)],[x(.72),y(1.0)],[x(.72),y(.85)]],col,lw,iY,baseY)
+
+  // Pedestal detail line
+  fadeLine(ctx,[[x(.18),y(.92)],[x(.72),y(.92)]],col,lw*.5,iY,baseY)
+}
+
+/* ═══════════════════════════════════════════════════
+   LOGO — top left in charcoal frame
+═══════════════════════════════════════════════════ */
+function drawLogo(ctx, W, H, FT, AMBER){
+  ctx.save()
+  const pad   = FT * 0.28
+  const logoH = FT * 0.44
+  const x     = pad
+  const y     = FT/2 + logoH * 0.35
+
+  ctx.font      = `700 ${logoH}px 'Inter',system-ui,sans-serif`
+  ctx.textAlign = 'left'
+  ctx.textBaseline = 'alphabetic'
+
+  // Glow halo
+  ctx.shadowColor = AMBER
+  ctx.shadowBlur  = logoH * 1.2
+
+  // "AR" in amber
+  ctx.fillStyle = AMBER
+  ctx.fillText('AR', x, y)
+  const arW = ctx.measureText('AR').width
+
+  // "tifact" in warm white
+  ctx.shadowBlur  = 0
+  ctx.fillStyle   = 'rgba(255,245,238,0.88)'
+  ctx.font        = `300 ${logoH}px 'Inter',system-ui,sans-serif`
+  ctx.fillText('tifact', x + arW * 1.01, y)
+
+  // Thin amber underline
+  const totalW = arW + ctx.measureText('tifact').width
+  ctx.globalAlpha = 0.45
+  ctx.strokeStyle = AMBER
+  ctx.lineWidth   = Math.max(1, logoH * 0.08)
+  ctx.beginPath()
+  ctx.moveTo(x, y + logoH * 0.18)
+  ctx.lineTo(x + totalW, y + logoH * 0.18)
+  ctx.stroke()
+
+  ctx.restore()
+}
+
+/* ═══════════════════════════════════════════════════
+   QUOTE — bottom centre
+═══════════════════════════════════════════════════ */
+function drawQuote(ctx, W, H, FT, AMBER){
+  ctx.save()
+  const quoteFS = Math.max(10, Math.round(FT * 0.26))
+  const byFS    = Math.max(8,  Math.round(FT * 0.18))
+  const cy      = H - FT/2
+
+  ctx.textAlign    = 'center'
+  ctx.textBaseline = 'middle'
+
+  // Decorative dash left
+  ctx.globalAlpha  = 0.4
+  ctx.strokeStyle  = AMBER
+  ctx.lineWidth    = Math.max(1, quoteFS * 0.05)
+  const dashW = W * 0.06
+  const dashY = cy - quoteFS * 0.9
+  ctx.beginPath(); ctx.moveTo(W/2 - dashW, dashY); ctx.lineTo(W/2 - dashW*0.2, dashY); ctx.stroke()
+  ctx.beginPath(); ctx.moveTo(W/2 + dashW, dashY); ctx.lineTo(W/2 + dashW*0.2, dashY); ctx.stroke()
+
+  // Quote text
+  ctx.globalAlpha = 0.9
+  ctx.fillStyle   = '#e8c4a2'
+  ctx.font        = `300 italic ${quoteFS}px 'Georgia','Times New Roman',serif`
+  ctx.shadowColor = 'rgba(196,98,45,0.5)'
+  ctx.shadowBlur  = quoteFS * 0.8
+  ctx.fillText('"History should have no walls."', W/2, cy - quoteFS * 0.5)
+
+  // Attribution
+  ctx.shadowBlur  = 0
+  ctx.globalAlpha = 0.45
+  ctx.fillStyle   = AMBER
+  ctx.font        = `500 ${byFS}px 'Inter',system-ui,sans-serif`
+  ctx.letterSpacing = '0.12em'
+  ctx.fillText('— ARtifact', W/2, cy + byFS * 1.1)
+
+  ctx.restore()
+}
+
+/* ═══════════════════════════════════════════════════
+   MAP PINS — bottom frame, scattered
+═══════════════════════════════════════════════════ */
+function drawMapPins(ctx, W, H, FT, AMBER){
+  ctx.save()
+  const pinR  = Math.max(3, FT * 0.09)
+  const baseY = H - FT * 0.52
+  const lw    = Math.max(1, pinR * 0.35)
+
+  // Positions (x fraction) for 7 pins
+  const xs = [0.08, 0.20, 0.32, 0.50, 0.65, 0.80, 0.92]
+
+  xs.forEach((xf, i)=>{
+    const px = W * xf
+    const py = baseY
+
+    // Subtle connection line between pins
+    if(i > 0){
+      ctx.globalAlpha = 0.12
+      ctx.strokeStyle = AMBER
+      ctx.lineWidth   = lw * 0.6
+      ctx.beginPath()
+      ctx.moveTo(W * xs[i-1], py)
+      ctx.lineTo(px, py)
+      ctx.stroke()
+    }
+
+    // Pin drop shape
+    ctx.globalAlpha = 0.55
+    ctx.fillStyle   = AMBER
+    ctx.shadowColor = AMBER
+    ctx.shadowBlur  = pinR * 2.5
+
+    // Circle head
+    ctx.beginPath()
+    ctx.arc(px, py - pinR, pinR, 0, Math.PI*2)
+    ctx.fill()
+
+    // Pin tail
+    ctx.globalAlpha = 0.4
+    ctx.strokeStyle = AMBER
+    ctx.lineWidth   = lw
+    ctx.shadowBlur  = pinR
+    ctx.beginPath()
+    ctx.moveTo(px, py - pinR * 0.35)
+    ctx.lineTo(px, py + pinR * 1.1)
+    ctx.stroke()
+
+    // Inner dot
+    ctx.globalAlpha = 0.9
+    ctx.fillStyle   = '#0c0c11'
+    ctx.shadowBlur  = 0
+    ctx.beginPath()
+    ctx.arc(px, py - pinR, pinR * 0.38, 0, Math.PI*2)
+    ctx.fill()
+  })
+
+  ctx.restore()
+}
+
+/* ═══════════════════════════════════════════════════
+   DOWNLOAD
+═══════════════════════════════════════════════════ */
+function download(){
+  const c = document.getElementById('c')
+  const a = document.createElement('a')
+  a.href     = c.toDataURL('image/png')
+  a.download = 'ARtifact-team.png'
+  a.click()
+}
+</script>
+</body>
+</html>

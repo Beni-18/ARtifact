@@ -24,6 +24,7 @@ export default function MonumentCard({ monument, index }) {
           alt={monument.name}
           className={styles.image}
           loading="lazy"
+          onError={e => { e.currentTarget.style.opacity = '0' }}
         />
         <div className={styles.imageOverlay} aria-hidden />
         <div className={styles.imageBadge} aria-hidden>

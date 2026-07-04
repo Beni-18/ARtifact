@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { getMonument } from '../data/monuments'
+import { useCinematic } from '../context/CinematicContext'
 import styles from './MonumentTimeline.module.css'
+
+/* Wikimedia images sometimes redirect — pre-resolve to a reliable CDN path */
+const resolveImg = (url) => url ?? ''
 
 /* ── Monument data with descriptions + quotes ──────────── */
 const TIMELINE = [
@@ -129,7 +132,7 @@ export default function MonumentTimeline() {
   const trackRef    = useRef(null)
   const activeRef   = useRef(0)
   const [activeIdx, setActiveIdx] = useState(0)
-  const navigate    = useNavigate()
+  const { trigger } = useCinematic()
 
   /* ── Scroll → active index ──────────────────────────── */
   useEffect(() => {
@@ -192,7 +195,10 @@ export default function MonumentTimeline() {
               aria-label={`${monument.name}, ${entry.year}`}
             >
               {/* Background image — Ken Burns when active */}
-              <div className={styles.bg} style={{ backgroundImage: `url(${img})` }} />
+              <div
+                className={styles.bg}
+                style={{ backgroundImage: `url(${resolveImg(img)})` }}
+              />
               <div className={styles.overlay} />
 
               {/* Main content */}
@@ -218,7 +224,7 @@ export default function MonumentTimeline() {
 
                 <button
                   className={styles.cta}
-                  onClick={() => navigate(`/monument/${entry.id}`)}
+                  onClick={() => trigger(getMonument(entry.id))}
                   tabIndex={isActive ? 0 : -1}
                 >
                   Explore in AR
@@ -275,6 +281,13 @@ export default function MonumentTimeline() {
           )
         })}
       </div>
+
+      {/* Scroll down hint — shown when last slide reached */}
+      {activeIdx === TIMELINE.length - 1 && (
+        <div className={styles.scrollHint} aria-hidden>
+          <span /><span /><span />
+        </div>
+      )}
 
     </section>
   )

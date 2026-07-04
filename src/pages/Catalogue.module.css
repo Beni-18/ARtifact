@@ -1,210 +1,676 @@
-/* ── Layout ─────────────────────────────────────────── */
+/* ═══════════════════════════════════════════════════════════
+   CATALOGUE PAGE — Explore Monuments
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── Page wrapper ─────────────────────────────────────── */
 .main {
-  min-height: 100vh;
-  padding-top: 80px; /* navbar height */
+  min-height: 100svh;
+  background: #08060A;
+  display: flex;
+  flex-direction: column;
+  /* No overflow-x:hidden here — it breaks position:sticky on heroSection */
 }
 
-/* ── Header ─────────────────────────────────────────── */
-.header {
-  position: relative;
-  padding: var(--space-xl) 0 var(--space-lg);
-  border-bottom: 1px solid var(--border);
+/* ══════════════════════════════════════════════════════════
+   HERO SECTION — Film reel (full viewport)
+   ══════════════════════════════════════════════════════════ */
+.heroSection {
+  /* Sticky so the reel stays visible behind the browse card as it slides over */
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: 100svh;
+  min-height: 620px;
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
 }
 
-/* Giant ghost number in background */
-.header::before {
-  content: attr(data-count);
-  position: absolute;
-  right: -0.5rem;
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: clamp(8rem, 18vw, 16rem);
-  font-weight: 700;
-  letter-spacing: -0.05em;
-  color: var(--border);
-  line-height: 1;
-  pointer-events: none;
-  user-select: none;
-  opacity: 0.6;
-}
-
-/* ── Controls ───────────────────────────────────────── */
-.controls {
-  position: sticky;
-  top: 73px; /* just below navbar */
-  z-index: 50;
-  background: var(--bg);
-  border-bottom: 1px solid var(--border);
-  padding: 1.25rem 0;
-}
-
-.controlsInner {
+/* ── Top bar (title + search) ─────────────────────────── */
+.topBar {
   display: flex;
   align-items: center;
-  gap: var(--space-md);
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: calc(72px + 1rem) var(--space-md) 0.9rem;
+  flex-shrink: 0;
+  z-index: 10;
   flex-wrap: wrap;
 }
 
-/* Search */
+.pageHead {
+  display: flex;
+  align-items: baseline;
+  gap: 0.85rem;
+}
+
+.pageTitle {
+  font-size: clamp(1.2rem, 2.5vw, 1.9rem);
+  font-weight: 200;
+  letter-spacing: -0.03em;
+  color: #fff;
+  margin: 0;
+}
+
+.pageCount {
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+/* ── Search ───────────────────────────────────────────── */
 .searchWrap {
   position: relative;
-  flex: 1;
-  min-width: 200px;
-  max-width: 320px;
+  max-width: 480px;
+  width: 100%;
+  z-index: 20;
 }
 
 .searchIcon {
   position: absolute;
-  left: 0.875rem;
+  left: 1rem;
   top: 50%;
   transform: translateY(-50%);
-  color: var(--text-muted);
+  color: rgba(255, 255, 255, 0.22);
+  pointer-events: none;
+  transition: color 0.25s ease;
+  z-index: 1;
+}
+
+.searchWrap:focus-within .searchIcon {
+  color: var(--accent);
+}
+
+.searchInput {
+  width: 100%;
+  padding: 0.8rem 2.6rem 0.8rem 2.9rem;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 4px;
+  font-family: var(--font-family);
+  font-size: 0.9rem;
+  font-weight: 300;
+  color: #fff;
+  outline: none;
+  transition: border-color 0.25s, background 0.25s, box-shadow 0.3s;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.searchInput::-webkit-search-cancel-button { display: none; }
+
+.searchInput:focus {
+  border-color: rgba(196, 98, 45, 0.5);
+  background: rgba(255, 255, 255, 0.07);
+  box-shadow: 0 0 0 3px rgba(196, 98, 45, 0.08), 0 12px 48px rgba(0, 0, 0, 0.5);
+}
+
+.searchInput::placeholder {
+  color: rgba(255, 255, 255, 0.16);
+}
+
+.searchClear {
+  position: absolute;
+  right: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.3);
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0.2rem 0.4rem;
+  transition: color 0.15s;
+  z-index: 1;
+}
+
+.searchClear:hover { color: #fff; }
+
+/* ── Results dropdown ─────────────────────────────────── */
+.results {
+  position: absolute;
+  top: calc(100% + 3px);
+  left: 0;
+  right: 0;
+  background: #12100F;
+  border: 1px solid rgba(196, 98, 45, 0.25);
+  border-radius: 0 0 6px 6px;
+  overflow: hidden;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75);
+  animation: dropIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 30;
+}
+
+@keyframes dropIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.resultItem {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  width: 100%;
+  padding: 0.7rem 1.1rem;
+  background: none;
+  border: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s;
+}
+
+.resultItem:last-child { border-bottom: none; }
+.resultItem:hover      { background: rgba(196, 98, 45, 0.1); }
+
+.resultThumb {
+  width: 46px;
+  height: 34px;
+  object-fit: cover;
+  border-radius: 2px;
+  flex-shrink: 0;
+  filter: brightness(0.82);
+}
+
+.resultText { flex: 1; display: flex; flex-direction: column; gap: 0.12rem; }
+
+.resultName {
+  font-size: 0.88rem;
+  font-weight: 400;
+  color: #fff;
+  letter-spacing: -0.01em;
+}
+
+.resultCountry {
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.28);
+}
+
+.resultArrow {
+  color: var(--accent);
+  font-size: 0.9rem;
+  opacity: 0;
+  transform: translateX(-6px);
+  transition: opacity 0.15s, transform 0.15s;
+}
+
+.resultItem:hover .resultArrow { opacity: 1; transform: translateX(0); }
+
+.noResults {
+  padding: 1rem 1.2rem;
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.25);
+  margin: 0;
+  font-style: italic;
+}
+
+/* ══════════════════════════════════════════════════════════
+   FILM REEL — three-column vertical scroll strips
+   ══════════════════════════════════════════════════════════ */
+.wheel {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1.6fr 1fr;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+}
+
+/* ── Side columns ─────────────────────────────────────── */
+.column {
+  position: relative;
+  overflow: hidden;
+  border-right: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.column:last-child {
+  border-right: none;
+  border-left: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* Fade masks top and bottom */
+.column::before,
+.column::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0;
+  height: 100px;
+  z-index: 2;
   pointer-events: none;
 }
 
-.search {
+.column::before {
+  top: 0;
+  background: linear-gradient(to bottom, #08060A 0%, transparent 100%);
+}
+
+.column::after {
+  bottom: 0;
+  background: linear-gradient(to top, #08060A 0%, transparent 100%);
+}
+
+/* ── Scrolling strip ──────────────────────────────────── */
+.strip {
+  display: flex;
+  flex-direction: column;
+  animation: filmScroll 48s linear infinite;
+  will-change: transform;
+}
+
+.stripReverse {
+  animation-direction: reverse;
+  animation-duration: 40s;
+}
+
+.column:hover .strip {
+  animation-play-state: paused;
+}
+
+@keyframes filmScroll {
+  from { transform: translateY(0); }
+  to   { transform: translateY(-50%); }
+}
+
+/* ── Monument cell ────────────────────────────────────── */
+.cell {
+  position: relative;
+  flex-shrink: 0;
+  height: 220px;
+  cursor: pointer;
+  overflow: hidden;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  display: block;
+  background: #100d14;
+}
+
+.cellImg {
   width: 100%;
-  padding: 0.65rem 1rem 0.65rem 2.5rem;
-  font-family: var(--font-family);
-  font-size: var(--font-body);
-  color: var(--text);
-  background: var(--surface);
-  border: 1px solid transparent;
-  outline: none;
-  transition: border-color 0.2s ease;
-  -webkit-appearance: none;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1), filter 0.4s ease;
+  filter: brightness(0.5) saturate(0.75);
 }
 
-.search:focus {
-  border-color: var(--accent);
+.cell:hover .cellImg {
+  transform: scale(1.08);
+  filter: brightness(0.82) saturate(1.1);
 }
 
-.search::placeholder {
-  color: var(--text-muted);
+/* Fallback for broken images */
+.cellImgFallback {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, #1a1018, #0d0a12);
 }
 
-/* Filter chips */
-.filters {
+.cellOverlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.08) 55%, transparent 100%);
+  transition: opacity 0.3s ease;
+}
+
+.cellInfo {
+  position: absolute;
+  bottom: 0.8rem;
+  left: 0.85rem;
+  right: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+  transform: translateY(4px);
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cell:hover .cellInfo { transform: translateY(0); }
+
+.cellCountry {
+  font-size: 0.57rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+  line-height: 1;
+}
+
+.cellName {
+  font-size: 0.88rem;
+  font-weight: 400;
+  color: #fff;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+/* ══════════════════════════════════════════════════════════
+   CENTRE COLLAGE (middle column)
+   ══════════════════════════════════════════════════════════ */
+.centre {
+  position: relative;
+  overflow: hidden;
+  background: #0A0810;
   display: flex;
   align-items: center;
-  gap: 1.5rem;
-  width: 100%;
+  justify-content: center;
 }
 
-.filterGroup {
+.centre::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 40%, rgba(196, 98, 45, 0.07) 0%, transparent 65%),
+    radial-gradient(ellipse at 50% 70%, rgba(60, 50, 120, 0.05) 0%, transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── 3D model wrapper (replaces centreSlide) ─────────── */
+.centreModelWrap {
+  position: absolute;
+  inset: 0;
   display: flex;
-  gap: 0.5rem;
-  padding-bottom: 4px; /* for scroll visibility */
+  flex-direction: column;
+  transition: opacity 0.7s ease, transform 0.7s ease;
+  z-index: 1;
 }
 
-@media (max-width: 900px) {
-  .filters {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1rem;
-  }
-  .filterGroup {
-    width: calc(100vw - 4rem);
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    padding-bottom: 10px;
-    margin-bottom: -10px;
-  }
-  .filterGroup::-webkit-scrollbar {
-    display: none;
-  }
-}
+/* Reuse centreIn / centreOut for the model fade */
+.centreIn  { opacity: 1; transform: scale(1); }
+.centreOut { opacity: 0; transform: scale(1.03); }
 
-.filterDivider {
-  width: 1px;
-  height: 24px;
-  background: var(--border);
-}
-
-@media (max-width: 900px) {
-  .filterDivider {
-    display: none;
-  }
-}
-
-.chip {
-  padding: 0.4rem 1rem;
-  font-size: var(--font-caption);
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-  border: 1px solid var(--border);
+/* model-viewer fills the wrapper */
+.centreModelWrap model-viewer {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
   background: transparent;
-  cursor: pointer;
-  transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
-  white-space: nowrap;
 }
 
-.chip:hover {
-  color: var(--text);
-  border-color: var(--text);
+/* Bottom gradient over the model */
+.modelGrad {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 140px;
+  background: linear-gradient(to top, rgba(10, 8, 16, 0.96) 0%, transparent 100%);
+  pointer-events: none;
+  z-index: 2;
 }
 
-.chipActive {
-  color: var(--bg) !important;
-  background: var(--text) !important;
-  border-color: var(--text) !important;
-}
-
-/* ── Grid ───────────────────────────────────────────── */
-.gridSection {
-  padding: var(--space-lg) 0 var(--space-xl);
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-lg) var(--space-lg);
-}
-
-/* ── Empty state ────────────────────────────────────── */
-.empty {
+/* Monument name label */
+.modelLabel {
+  position: absolute;
+  bottom: 2.6rem;
+  left: 0;
+  right: 0;
+  z-index: 3;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-md);
-  padding: var(--space-xl) 0;
-  text-align: center;
+  gap: 0.18rem;
+  pointer-events: none;
 }
 
-.resetBtn {
-  font-size: var(--font-caption);
-  font-weight: 500;
-  letter-spacing: 0.08em;
+.modelCountry {
+  font-size: 0.56rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
   text-transform: uppercase;
   color: var(--accent);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+}
+
+.modelName {
+  font-size: clamp(0.82rem, 1.3vw, 1.05rem);
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+/* Top brand badge */
+.centreBadge {
+  position: absolute;
+  top: 1.1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  font-size: 0.95rem;
+  font-weight: 100;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.badgeAr     { color: var(--accent); }
+.badgeTifact { color: rgba(255,255,255,0.55); }
+
+/* Centre dot indicators */
+.centreDots {
+  position: absolute;
+  bottom: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 0.4rem;
+  z-index: 4;
+}
+
+.centreDot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  border: none;
   cursor: pointer;
+  padding: 0;
+  transition: background 0.25s, transform 0.25s;
+}
+
+.centreDotActive {
+  background: var(--accent);
+  transform: scale(1.5);
+}
+
+/* ══════════════════════════════════════════════════════════
+   SCROLL HINT — animated chevron (reel → browse)
+   ══════════════════════════════════════════════════════════ */
+.scrollHint {
+  position: absolute;
+  bottom: 1.75rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
   background: none;
   border: none;
-  font-family: var(--font-family);
+  cursor: pointer;
+  color: rgba(255, 255, 255, 0.38);
+  transition: color 0.25s ease;
+  animation: hintReveal 1s ease 1.8s both;
+  padding: 0.5rem;
 }
 
-/* ── Responsive ──────────────────────────────────────── */
+@keyframes hintReveal {
+  from { opacity: 0; transform: translateX(-50%) translateY(10px); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+.scrollHint:hover { color: var(--accent); }
+
+.scrollLabel {
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.scrollChevrons {
+  animation: chevronBounce 1.9s ease-in-out infinite;
+}
+
+@keyframes chevronBounce {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(6px); }
+}
+
+/* Bottom bleed — darkens reel edge where card slides over */
+.reelBottomBleed {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 140px;
+  background: linear-gradient(to bottom, transparent 0%, rgba(8,6,10,0.92) 100%);
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* ══════════════════════════════════════════════════════════
+   BROWSE SECTION — card that slides over the reel
+   ══════════════════════════════════════════════════════════ */
+.browseSection {
+  position: relative;
+  z-index: 2;
+
+  /* Pull the card up so it already overlaps the reel bottom */
+  margin-top: -72px;
+
+  /* Card appearance */
+  border-radius: 24px 24px 0 0;
+  background: #0D0B10;
+  box-shadow:
+    0 -1px 0 rgba(255, 255, 255, 0.06),          /* hair-line top edge */
+    0 -60px 120px rgba(0, 0, 0, 0.95);            /* deep shadow for depth */
+
+  padding: 4rem var(--space-md) 6rem;
+}
+
+/* Amber accent line at the very top of the card */
+.browseSection::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 48px;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: var(--accent);
+  opacity: 0.6;
+}
+
+.browseHeader {
+  text-align: center;
+  margin-bottom: 3.5rem;
+}
+
+.browseRule {
+  width: 36px;
+  height: 2px;
+  background: var(--accent);
+  margin: 0 auto 1.5rem;
+}
+
+.browseHeadText {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.browseEyebrow {
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 0;
+}
+
+.browseTitle {
+  font-size: clamp(1.9rem, 4.5vw, 3.2rem);
+  font-weight: 200;
+  letter-spacing: -0.04em;
+  color: #fff;
+  margin: 0;
+  line-height: 1.1;
+}
+
+.browseSub {
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.3);
+  margin: 0;
+  letter-spacing: 0.02em;
+}
+
+/* Monument card grid */
+.browseGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.5rem;
+}
+
+/* ══════════════════════════════════════════════════════════
+   RESPONSIVE
+   ══════════════════════════════════════════════════════════ */
 @media (max-width: 900px) {
-  .grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .controlsInner {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-  .searchWrap {
-    max-width: 100%;
-    width: 100%;
-  }
+  .wheel { grid-template-columns: 1fr 1.2fr 1fr; }
+  .cell  { height: 180px; }
+  .modelName { font-size: 0.82rem; }
 }
 
-@media (max-width: 560px) {
-  .grid {
-    grid-template-columns: 1fr;
+/* ── Tablet / large phone (700px) ──────────────────────
+   Hide the centre, show two film strips side-by-side
+   with a thin amber divider between them.
+──────────────────────────────────────────────────────── */
+@media (max-width: 700px) {
+  .wheel {
+    grid-template-columns: 1fr 1fr;
+    position: relative;
   }
+  /* Amber glow divider between the two strips */
+  .wheel::after {
+    content: '';
+    position: absolute;
+    top: 5%;
+    bottom: 5%;
+    left: 50%;
+    width: 1px;
+    transform: translateX(-50%);
+    background: linear-gradient(
+      to bottom,
+      transparent 0%,
+      rgba(196, 98, 45, 0.45) 20%,
+      rgba(196, 98, 45, 0.45) 80%,
+      transparent 100%
+    );
+    pointer-events: none;
+    z-index: 5;
+  }
+  .centre { display: none; }
+  .cell { height: 200px; }
+}
+
+/* ── Phone (480px) ──────────────────────────────────────
+   Single full-width column, faster scroll.
+──────────────────────────────────────────────────────── */
+@media (max-width: 480px) {
+  .wheel { grid-template-columns: 1fr; }
+  .wheel::after { display: none; }
+  .column:last-child { display: none; }
+  /* Larger cells — fills the width nicely */
+  .cell { height: 260px; }
+  /* Speed up single-strip scroll slightly */
+  .strip { animation-duration: 36s; }
+  .topBar { padding-top: calc(64px + 0.75rem); }
 }

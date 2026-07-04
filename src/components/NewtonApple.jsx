@@ -33,11 +33,11 @@ export default function NewtonApple() {
 
   const scheduleNext = useCallback((isFirst = false) => {
     clearTimeout(timerRef.current)
-    // First appearance: 60–120 s · subsequent: 5–8 min  (only one egg at a time)
-    const delay = isFirst ? rnd(60000, 120000) : rnd(300000, 480000)
+    // First appearance: 4–8 min · subsequent: 15–25 min  (only one egg at a time)
+    const delay = isFirst ? rnd(240000, 480000) : rnd(900000, 1500000)
     timerRef.current = setTimeout(() => {
       if (!acquireEgg('newton')) {
-        // Retry in 40–80 s if another egg is active
+        // Retry in 2–4 min if another egg is active
         scheduleNext(false)
         return
       }

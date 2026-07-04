@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>ARtifact — Lean Canvas</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background: #f0f0f0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2rem 1rem;
+  gap: 0.75rem;
+}
+
+.title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #111;
+  letter-spacing: 0.02em;
+}
+.title span { color: #C4622D; }
+
+/* ── Canvas wrapper ── */
+.canvas {
+  width: 1260px;
+  border: 2px solid #222;
+  background: #fff;
+}
+
+/* ── Grid ── */
+.main-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  border-bottom: 2px solid #222;
+}
+
+.box {
+  border-right: 1.5px solid #bbb;
+  border-bottom: 1.5px solid #bbb;
+  padding: 0.9rem 1rem;
+  min-height: 200px;
+}
+.box:nth-child(5),
+.box:nth-child(10) { border-right: none; }
+.box:nth-child(6),
+.box:nth-child(7),
+.box:nth-child(9),
+.box:nth-child(10) { border-bottom: none; }
+
+/* UVP spans both rows */
+.box.uvp {
+  grid-row: 1 / 3;
+  grid-column: 3;
+  border-right: 1.5px solid #bbb;
+  border-bottom: none;
+  display: flex;
+  flex-direction: column;
+  background: #fffdf9;
+}
+
+/* bottom row */
+.bottom-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.bottom-box {
+  padding: 0.9rem 1rem;
+  min-height: 130px;
+  border-right: 1.5px solid #bbb;
+}
+.bottom-box:last-child { border-right: none; }
+
+/* ── Box internals ── */
+.box-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.65rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid #e0e0e0;
+}
+.box-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #111;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.box-icon { font-size: 1rem; }
+
+.box-sub {
+  font-size: 0.6rem;
+  color: #888;
+  margin-bottom: 0.5rem;
+  font-style: italic;
+}
+
+ul { list-style: none; display: flex; flex-direction: column; gap: 0.32rem; }
+li {
+  font-size: 0.72rem;
+  color: #222;
+  line-height: 1.4;
+  padding-left: 0.85rem;
+  position: relative;
+}
+li::before {
+  content: '·';
+  position: absolute;
+  left: 0;
+  color: #C4622D;
+  font-weight: 900;
+  font-size: 1rem;
+  line-height: 1.2;
+}
+
+/* UVP special */
+.uvp-top { flex: 1; }
+.uvp-divider {
+  height: 1.5px;
+  background: #e0e0e0;
+  margin: 0.75rem 0;
+}
+.uvp-bottom { flex: 1; }
+.uvp-statement {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #111;
+  line-height: 1.55;
+  margin-top: 0.4rem;
+}
+.uvp-concept {
+  font-size: 0.72rem;
+  color: #444;
+  line-height: 1.5;
+  margin-top: 0.4rem;
+}
+
+@media print {
+  body { background: #fff; padding: 0; gap: 0; }
+  .canvas { width: 100%; border: 1.5px solid #222; }
+  .title { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="title"><span>AR</span>tifact · Lean Canvas</div>
+
+<div class="canvas">
+
+  <div class="main-grid">
+
+    <!-- 1. PROBLEM -->
+    <div class="box">
+      <div class="box-head">
+        <span class="box-title">Problem</span>
+        <span class="box-icon">🔒</span>
+      </div>
+      <div class="box-sub">Top 3 problems</div>
+      <ul>
+        <li>History education lacks interactivity and spatial engagement</li>
+        <li>Heritage monuments are geographically inaccessible to most students</li>
+        <li>No affordable AR-based heritage learning tool exists in India</li>
+      </ul>
+    </div>
+
+    <!-- 2. SOLUTION -->
+    <div class="box">
+      <div class="box-head">
+        <span class="box-title">Solution</span>
+        <span class="box-icon">🔑</span>
+      </div>
+      <div class="box-sub">Top 3 features</div>
+      <ul>
+        <li>Mobile AR placement of 13 photorealistic heritage monuments</li>
+        <li>Interactive historical timeline with monument-by-monument navigation</li>
+        <li>3D globe with geolocated monument pins and detail view</li>
+      </ul>
+    </div>
+
+    <!-- 3. UVP (spans rows 1+2) -->
+    <div class="box uvp">
+      <div class="uvp-top">
+        <div class="box-head">
+          <span class="box-title">Unique Value Prop.</span>
+          <span class="box-icon">🎯</span>
+        </div>
+        <div class="box-sub">Why we're different and worth using</div>
+        <ul>
+          <li>AR-based heritage experiences accessible on any smartphone without additional hardware</li>
+          <li>Spatially immersive learning — students interact with monuments rather than observe images</li>
+          <li>Accessible at zero travel cost from any location in India</li>
+          <li>Content structured around the CBSE and ICSE history curriculum</li>
+          <li>First-to-market AR heritage platform in India with no direct competition</li>
+        </ul>
+      </div>
+      <div class="uvp-divider"></div>
+      <div class="uvp-bottom">
+        <div class="box-head" style="border:none;padding:0;margin-bottom:0.4rem">
+          <span class="box-title">High-Level Concept</span>
+          <span class="box-icon">💡</span>
+        </div>
+        <div class="uvp-concept">
+          An augmented reality platform for heritage education — monuments placed in the user's physical environment via smartphone, with historical context and curriculum alignment built in.
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. UNFAIR ADVANTAGE -->
+    <div class="box">
+      <div class="box-head">
+        <span class="box-title">Unfair Advantage</span>
+        <span class="box-icon">⚡</span>
+      </div>
+      <div class="box-sub">Can't be easily copied or bought</div>
+      <ul>
+        <li>First-to-market in India's cultural heritage AR segment</li>
+        <li>Functional prototype with 13 monuments fully operational</li>
+        <li>Content developed with historical and cultural rigour</li>
+      </ul>
+    </div>
+
+    <!-- 5. KEY PARTNERSHIPS -->
+    <div class="box">
+      <div class="box-head">
+        <span class="box-title">Key Partnerships</span>
+        <span class="box-icon">🤝</span>
+      </div>
+      <div class="box-sub">Who we need to work with</div>
+      <ul>
+        <li>CBSE-affiliated and state schools for EdTech integration</li>
+        <li>Archaeological Survey of India and state tourism departments</li>
+        <li>Museums and heritage institutions for licensing</li>
+        <li>3D artists and academic historians for content development</li>
+      </ul>
+    </div>
+
+    <!-- 6. EXISTING ALTERNATIVES -->
+    <div class="box">
+      <div class="box-head">
+        <span class="box-title">Existing Alternatives</span>
+        <span class="box-icon">🔄</span>
+      </div>
+      <div class="box-sub">How problems are solved today</div>
+      <ul>
+        <li>School textbooks and printed diagrams</li>
+        <li>Documentary and video content on YouTube</li>
+        <li>Physical museum and monument visits</li>
+        <li>Google Arts &amp; Culture — web-based, no AR functionality</li>
+      </ul>
+    </div>
+
+    <!-- 7. KEY METRICS -->
+    <div class="box">
+      <div class="box-head">
+        <span class="box-title">Key Metrics</span>
+        <span class="box-icon">📊</span>
+      </div>
+      <div class="box-sub">What you measure</div>
+      <ul>
+        <li>Monthly active users (MAU)</li>
+        <li>Free → paid conversion rate</li>
+        <li>School licences signed</li>
+        <li>Avg. session length</li>
+      </ul>
+    </div>
+
+    <!-- UVP col 3 continues (grid handles) -->
+
+    <!-- 9. CHANNELS -->
+    <div class="box">
+      <div class="box-head">
+        <span class="box-title">Channels</span>
+        <span class="box-icon">🚀</span>
+      </div>
+      <div class="box-sub">Path to customers</div>
+      <ul>
+        <li>App Store &amp; Google Play</li>
+        <li>Instagram &amp; TikTok AR demos</li>
+        <li>Direct school outreach</li>
+        <li>Cultural events &amp; expos</li>
+      </ul>
+    </div>
+
+    <!-- 10. EARLY ADOPTERS -->
+    <div class="box">
+      <div class="box-head">
+        <span class="box-title">Early Adopters</span>
+        <span class="box-icon">🌱</span>
+      </div>
+      <div class="box-sub">Your ideal first customers</div>
+      <ul>
+        <li>Students with an active interest in history and heritage</li>
+        <li>Schools with existing digital learning infrastructure</li>
+        <li>Frequent visitors to heritage sites and monuments</li>
+      </ul>
+    </div>
+
+  </div><!-- /main-grid -->
+
+  <!-- BOTTOM ROW -->
+  <div class="bottom-grid">
+
+    <div class="bottom-box">
+      <div class="box-head">
+        <span class="box-title">Cost Structure</span>
+        <span class="box-icon">💰</span>
+      </div>
+      <ul>
+        <li>One-time setup — app store registration, assets, tools: ₹68,000</li>
+        <li>Cloud infrastructure: ₹2,500 per month</li>
+        <li>Marketing and outreach: ₹2,000 per month</li>
+        <li>Personnel: ₹0 in Year 1 and Year 2</li>
+        <li>Projected Year 1 expenditure: ₹1.25 lakh</li>
+      </ul>
+    </div>
+
+    <div class="bottom-box">
+      <div class="box-head">
+        <span class="box-title">Revenue Streams</span>
+        <span class="box-icon">💵</span>
+      </div>
+      <ul>
+        <li>Consumer subscription: ₹149 per year</li>
+        <li>School annual licence: ₹6,000 per institution</li>
+        <li>Institutional contract: ₹25,000 – ₹50,000</li>
+        <li>Year 1 revenue target: ₹15,000 &nbsp;·&nbsp; Break-even: Year 3</li>
+      </ul>
+    </div>
+
+  </div>
+
+</div><!-- /canvas -->
+
+</body>
+</html>

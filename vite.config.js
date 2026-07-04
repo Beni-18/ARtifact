@@ -6,6 +6,6 @@ export default defineConfig({
   plugins: [react()],
   server: {
     host: true,   // bind to 0.0.0.0 — exposes on all network interfaces
-    port: 5174,
+    port: 5200,
   },
 })

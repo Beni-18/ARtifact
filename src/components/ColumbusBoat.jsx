@@ -97,8 +97,8 @@ export default function ColumbusBoat() {
 
   const scheduleNext = useCallback((isFirst = false) => {
     clearTimeout(timerRef.current)
-    // First appearance: 45–90 s · subsequent: 4–7 min  (only one egg at a time)
-    const delay = isFirst ? rnd(45000, 90000) : rnd(240000, 420000)
+    // First appearance: 10–18 min · subsequent: 25–45 min (only one egg at a time)
+    const delay = isFirst ? rnd(600000, 1080000) : rnd(1500000, 2700000)
     timerRef.current = setTimeout(() => {
       if (!acquireEgg('columbus')) {
         // Another egg is active — retry in 30–60 s

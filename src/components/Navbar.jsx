@@ -6,14 +6,23 @@ export default function Navbar() {
   const { pathname } = useLocation()
   const [scrolled, setScrolled] = useState(false)
 
+  // Monument detail pages are dark — navbar should match
+  const isDark = pathname.startsWith('/monument/')
+
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24)
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
+  const navClass = [
+    styles.nav,
+    isDark    ? styles.navDark     : '',
+    scrolled  ? styles.navScrolled : '',
+  ].filter(Boolean).join(' ')
+
   return (
-    <nav className={`${styles.nav} ${scrolled ? styles.navScrolled : ''}`}>
+    <nav className={navClass}>
       <Link to="/" className={styles.logo}>
         <span className={styles.logoAR}>AR</span>tifact
       </Link>
